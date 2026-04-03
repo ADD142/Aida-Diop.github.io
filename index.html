@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aida Diop — Data & IA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #7c5cfc;
+            --accent-light: #a78bfa;
+            --accent-dim: rgba(124,92,252,0.12);
+            --accent-border: rgba(124,92,252,0.25);
+            --red: #f9004d;
+            --red-dim: rgba(249,0,77,0.08);
+            --bg: #08080e;
+            --bg2: #0e0e18;
+            --bg3: #13131f;
+            --border: rgba(255,255,255,0.06);
+            --border-soft: rgba(255,255,255,0.04);
+            --text: #8a8aaa;
+            --text-mid: #b0b0cc;
+            --text-bright: #e4e4f0;
+            --white: #f8f8ff;
+            --mono: 'DM Mono', monospace;
+            --sans: 'Syne', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { background: var(--bg); color: var(--text); font-family: var(--sans); overflow-x: hidden; }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+            pointer-events: none; z-index: 9999; opacity: 0.35;
+        }
+
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.3rem 6%;
+            background: rgba(8,8,14,0.8); backdrop-filter: blur(24px);
+            position: fixed; width: 100%; z-index: 1000;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo { font-family: var(--mono); font-size: 1rem; color: var(--white); letter-spacing: -0.01em; }
+        .logo span { color: var(--accent-light); }
+        .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+        .nav-links a {
+            text-decoration: none; color: var(--text); font-size: 0.78rem;
+            font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--white); }
+        .nav-cta {
+            font-family: var(--mono); font-size: 0.75rem; padding: 7px 16px;
+            background: var(--accent-dim); border: 1px solid var(--accent-border);
+            color: var(--accent-light); border-radius: 6px; text-decoration: none;
+            transition: all 0.2s;
+        }
+        .nav-cta:hover { background: rgba(124,92,252,0.2); color: var(--white); }
+
+        .hero {
+            min-height: 100vh; display: flex; align-items: center;
+            padding: 0 6%; position: relative; overflow: hidden;
+        }
+        .hero::before {
+            content: ''; position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(124,92,252,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(124,92,252,0.05) 1px, transparent 1px);
+            background-size: 64px 64px;
+            mask-image: radial-gradient(ellipse 70% 80% at 60% 40%, black 30%, transparent 80%);
+        }
+        .hero::after {
+            content: ''; position: absolute;
+            width: 700px; height: 700px;
+            background: radial-gradient(circle, rgba(124,92,252,0.18) 0%, transparent 65%);
+            top: -150px; right: -200px; pointer-events: none;
+        }
+        .hero-blob-red {
+            position: absolute; width: 450px; height: 450px;
+            background: radial-gradient(circle, rgba(249,0,77,0.08) 0%, transparent 70%);
+            bottom: -80px; left: 5%; pointer-events: none;
+        }
+        .hero-content { position: relative; z-index: 1; max-width: 760px; }
+
+        .hero-tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-family: var(--mono); font-size: 0.75rem; color: var(--accent-light);
+            background: var(--accent-dim); border: 1px solid var(--accent-border);
+            padding: 6px 14px; border-radius: 100px; margin-bottom: 2rem;
+            letter-spacing: 0.06em; animation: fadeUp 0.6s ease both;
+        }
+        .hero-tag::before {
+            content: ''; width: 6px; height: 6px; background: var(--accent-light);
+            border-radius: 50%; animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.5)} }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800; color: var(--white);
+            line-height: 1.1; letter-spacing: -0.04em;
+            animation: fadeUp 0.6s 0.1s ease both;
+        }
+        .hero h1 .name {
+            background: linear-gradient(135deg, var(--accent-light) 20%, #c084fc 60%, var(--red) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .hero-sub {
+            font-size: 1.05rem; color: var(--text-mid); margin-top: 1.6rem; line-height: 1.75;
+            max-width: 580px; font-weight: 400;
+            animation: fadeUp 0.6s 0.2s ease both;
+        }
+        .typed-line {
+            display: flex; align-items: center; gap: 10px; margin-top: 1.4rem;
+            font-family: var(--mono); font-size: 0.9rem; color: var(--text-bright);
+            animation: fadeUp 0.6s 0.3s ease both;
+        }
+        .typed-line .tv { color: var(--accent-light); }
+        .typed-prefix { color: var(--text); opacity: 0.4; }
+        .hero-location {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 0.8rem; color: var(--text); margin-top: 1.1rem; font-family: var(--mono);
+            animation: fadeUp 0.6s 0.35s ease both;
+        }
+        .hero-actions {
+            display: flex; gap: 1rem; margin-top: 2.2rem; flex-wrap: wrap;
+            animation: fadeUp 0.6s 0.4s ease both;
+        }
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px; padding: 13px 30px;
+            background: var(--accent); color: white; border-radius: 8px;
+            font-weight: 700; font-size: 0.88rem; text-decoration: none;
+            transition: all 0.3s; box-shadow: 0 0 36px rgba(124,92,252,0.35);
+            letter-spacing: 0.01em;
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 0 56px rgba(124,92,252,0.55); background: #8b6dfd; }
+        .btn-ghost {
+            display: inline-flex; align-items: center; gap: 8px; padding: 13px 30px;
+            background: transparent; color: var(--text-bright); border-radius: 8px;
+            font-weight: 500; font-size: 0.88rem; text-decoration: none;
+            border: 1px solid var(--border); transition: all 0.3s;
+        }
+        .btn-ghost:hover { border-color: rgba(255,255,255,0.18); color: var(--white); background: rgba(255,255,255,0.03); }
+
+        .section { padding: 8rem 6%; }
+        .section-label {
+            font-family: var(--mono); font-size: 0.72rem; color: var(--accent-light);
+            letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.8rem;
+        }
+        h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; color: var(--white); letter-spacing: -0.04em; margin-bottom: 1rem; }
+        .section-intro { color: var(--text); max-width: 560px; line-height: 1.8; margin-bottom: 4rem; font-size: 0.97rem; }
+
+        #a-propos { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .about-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 6rem; align-items: center; }
+        .about-text p { line-height: 1.85; margin-bottom: 1.3rem; color: var(--text-mid); font-size: 0.97rem; }
+        .about-text p strong { color: var(--text-bright); }
+        .about-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--accent-dim); border: 1px solid var(--accent-border);
+            color: var(--accent-light); font-size: 0.78rem; padding: 8px 14px;
+            border-radius: 6px; margin-bottom: 2rem; font-family: var(--mono);
+        }
+
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+        .stat-card {
+            background: var(--bg3); border: 1px solid var(--border);
+            border-radius: 14px; padding: 1.6rem; transition: all 0.3s; position: relative; overflow: hidden;
+        }
+        .stat-card::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, var(--accent-dim), transparent);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .stat-card:hover { border-color: var(--accent-border); }
+        .stat-card:hover::after { opacity: 1; }
+        .stat-num { font-size: 2.2rem; font-weight: 800; color: var(--white); letter-spacing: -0.04em; }
+        .stat-num span { color: var(--accent-light); }
+        .stat-label { font-size: 0.75rem; color: var(--text); margin-top: 0.4rem; font-family: var(--mono); line-height: 1.4; }
+
+        #experiences { position: relative; }
+        .timeline { display: flex; flex-direction: column; max-width: 780px; }
+        .timeline-item { display: grid; grid-template-columns: 160px 20px 1fr; gap: 0 1.8rem; padding-bottom: 2.5rem; }
+        .timeline-item:last-child { padding-bottom: 0; }
+        .tl-date { font-family: var(--mono); font-size: 0.7rem; color: var(--text); text-align: right; padding-top: 8px; line-height: 1.6; }
+        .tl-line { display: flex; flex-direction: column; align-items: center; }
+        .tl-dot {
+            width: 12px; height: 12px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border-radius: 50%; flex-shrink: 0; margin-top: 5px;
+            box-shadow: 0 0 12px rgba(124,92,252,0.5);
+        }
+        .tl-connector { width: 1px; flex: 1; background: var(--border); min-height: 30px; }
+        .timeline-item:last-child .tl-connector { display: none; }
+        .tl-content {
+            background: var(--bg2); border: 1px solid var(--border);
+            border-radius: 14px; padding: 1.6rem; transition: all 0.3s; margin-bottom: 1rem;
+        }
+        .tl-content:hover { border-color: var(--accent-border); box-shadow: 0 0 30px rgba(124,92,252,0.06); }
+        .tl-type { font-family: var(--mono); font-size: 0.68rem; color: var(--accent-light); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.5rem; }
+        .tl-content h3 { color: var(--white); font-size: 0.95rem; font-weight: 700; margin-bottom: 0.35rem; letter-spacing: -0.01em; }
+        .tl-org { font-size: 0.8rem; color: var(--red); margin-bottom: 0.9rem; font-family: var(--mono); }
+        .tl-bullets { display: flex; flex-direction: column; gap: 0.4rem; }
+        .tl-bullets li { font-size: 0.83rem; color: var(--text-mid); line-height: 1.65; list-style: none; padding-left: 1.2rem; position: relative; }
+        .tl-bullets li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-size: 0.7rem; top: 3px; }
+
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; }
+        .project-card {
+            background: var(--bg2); border: 1px solid var(--border);
+            border-radius: 18px; padding: 2rem; transition: all 0.3s;
+            position: relative; overflow: hidden;
+        }
+        .project-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light), #c084fc);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .project-card:hover { transform: translateY(-6px); border-color: var(--accent-border); box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+        .project-card:hover::before { opacity: 1; }
+        .project-icon {
+            width: 46px; height: 46px;
+            background: var(--accent-dim); border: 1px solid var(--accent-border);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; margin-bottom: 1.3rem;
+        }
+        .project-card h3 { color: var(--white); font-size: 1rem; font-weight: 700; margin-bottom: 1rem; letter-spacing: -0.01em; line-height: 1.4; }
+        .project-row { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+        .project-row p { font-size: 0.84rem; color: var(--text-mid); line-height: 1.65; }
+        .project-row strong { color: var(--text-bright); }
+        .tech-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 1rem 0; }
+        .tag { font-family: var(--mono); font-size: 0.7rem; padding: 4px 10px; background: var(--accent-dim); border: 1px solid var(--accent-border); color: var(--accent-light); border-radius: 4px; }
+        .project-link { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--accent-light); text-decoration: none; font-weight: 600; margin-top: 0.5rem; transition: gap 0.2s; }
+        .project-link:hover { gap: 10px; color: var(--white); }
+
+        #skills { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.4rem; }
+        .skill-group {
+            background: var(--bg3); border: 1px solid var(--border);
+            border-radius: 14px; padding: 1.8rem; transition: border-color 0.3s;
+        }
+        .skill-group:hover { border-color: var(--accent-border); }
+        .skill-group-title { font-family: var(--mono); font-size: 0.7rem; color: var(--accent-light); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1.2rem; }
+        .skill-items { display: flex; flex-direction: column; gap: 0.75rem; }
+        .skill-item { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; color: var(--text-bright); }
+        .skill-item::before { content: ''; width: 5px; height: 5px; background: var(--accent); border-radius: 50%; flex-shrink: 0; }
+
+        .contact-inner { max-width: 600px; margin: 0 auto; text-align: center; }
+        .contact-inner h2, .contact-inner .section-label { text-align: center; }
+        .contact-inner .section-intro { margin: 0 auto 3rem; text-align: center; }
+        .contact-links { display: flex; flex-direction: column; gap: 1rem; }
+        .contact-link {
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--bg2); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1.2rem 1.5rem;
+            text-decoration: none; color: var(--text-bright); font-size: 0.9rem; transition: all 0.3s;
+        }
+        .contact-link:hover { border-color: var(--accent-border); background: var(--accent-dim); transform: translateX(4px); }
+        .contact-link-left { display: flex; align-items: center; gap: 12px; }
+        .contact-icon {
+            width: 36px; height: 36px;
+            background: var(--accent-dim); border: 1px solid var(--accent-border);
+            border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem;
+        }
+        .contact-arrow { color: var(--text); transition: transform 0.2s; }
+        .contact-link:hover .contact-arrow { transform: translateX(4px); color: var(--accent-light); }
+
+        footer { border-top: 1px solid var(--border); padding: 2rem 6%; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--text); font-family: var(--mono); }
+        .fr { color: var(--accent-light); }
+
+        @keyframes fadeUp { from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)} }
+        .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 900px) {
+            .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+        }
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero h1 { font-size: 2.3rem; }
+            .timeline-item { grid-template-columns: 1fr; }
+            .tl-date { text-align: left; }
+            .tl-line { display: none; }
+            .section { padding: 5rem 5%; }
+            footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">aida<span>.</span>diop</div>
+        <ul class="nav-links">
+            <li><a href="#accueil">Accueil</a></li>
+            <li><a href="#a-propos">À propos</a></li>
+            <li><a href="#experiences">Parcours</a></li>
+            <li><a href="#projets">Projets</a></li>
+            <li><a href="#skills">Compétences</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <a href="#contact" class="nav-cta">Me contacter</a>
+    </nav>
+
+    <section id="accueil" class="hero">
+        <div class="hero-blob-red"></div>
+        <div class="hero-content">
+            <div class="hero-tag">Disponible — Stage 4 mois · Mai 2026</div>
+            <h1>Bonjour, je suis<br><span class="name">Aida Diop</span></h1>
+            <p class="hero-sub">
+                Future ingénieure Big Data & IA à JUNIA ISEN.<br>
+                Je conçois des solutions intelligentes pour structurer la donnée et automatiser la prise de décision.
+            </p>
+            <div class="typed-line">
+                <span class="typed-prefix">~/</span>
+                <span>Je travaille sur <span class="tv"><span class="multiple-text"></span></span></span>
+            </div>
+            <div class="hero-location">📍 Lille — Mobile France</div>
+            <div class="hero-actions">
+                <a href="#projets" class="btn">Voir mes projets →</a>
+                <a href="#contact" class="btn-ghost">Me contacter</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="a-propos" class="section">
+        <div class="about-grid">
+            <div class="about-text reveal">
+                <div class="section-label">À propos</div>
+                <div class="about-badge">🎓 Master 1 Big Data — JUNIA ISEN, Lille</div>
+                <p>Étudiante en 4ème année à JUNIA ISEN spécialisée en <strong>Big Data</strong>, je travaille sur l'exploitation de données complexes pour transformer l'information brute en ressources exploitables.</p>
+                <p>Mes projets en <strong>NLP et LLM</strong> m'ont permis de développer des méthodes de structuration de données non structurées et d'automatisation de processus via l'IA générative.</p>
+                <p>Je recherche un <strong>stage de 4 mois dès mai 2026</strong>, idéalement suivi d'une alternance pour mon Master 2 pour mettre ma rigueur d'analyse au service de vos enjeux data.</p>
+            </div>
+            <div class="stat-grid reveal">
+                <div class="stat-card">
+                    <div class="stat-num">4<span>ème</span></div>
+                    <div class="stat-label">Année ingénieure Big Data</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num">2<span>+</span></div>
+                    <div class="stat-label">Projets Data & ML</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num" style="font-size:1.5rem;padding-top:0.2rem;">JUNIA<br><span style="font-size:1rem;">ISEN</span></div>
+                    <div class="stat-label">École d'ingénieurs, Lille</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num" style="font-size:1.4rem;">Mai<span>'26</span></div>
+                    <div class="stat-label">Disponibilité stage</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="experiences" class="section" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+        <div class="section-label reveal">Parcours</div>
+        <h2 class="reveal">Formation & Expériences</h2>
+        <div class="timeline">
+            <div class="timeline-item reveal">
+                <div class="tl-date">Sept 2023<br>→ Aujourd'hui</div>
+                <div class="tl-line"><div class="tl-dot"></div><div class="tl-connector"></div></div>
+                <div>
+                    <div class="tl-content">
+                        <div class="tl-type">Formation — En cours</div>
+                        <h3>École d'ingénieurs — Master 1, Big Data</h3>
+                        <div class="tl-org">JUNIA ISEN, Lille</div>
+                        <ul class="tl-bullets">
+                            <li>Bases de données, analyse de données avec R</li>
+                            <li>Intelligence artificielle, Deep Learning</li>
+                            <li>Analyses statistiques avancées, Blockchain, Recherche opérationnelle</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item reveal">
+                <div class="tl-date">Oct 2021<br>→ Juil 2023</div>
+                <div class="tl-line"><div class="tl-dot"></div><div class="tl-connector"></div></div>
+                <div>
+                    <div class="tl-content">
+                        <div class="tl-type">Formation</div>
+                        <h3>Classe préparatoire — Informatique et Réseaux</h3>
+                        <div class="tl-org">Bem Tech School of Technology, Dakar, Sénégal</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item reveal">
+                <div class="tl-date">Période <br> 2023</div>
+                <div class="tl-line"><div class="tl-dot"></div><div class="tl-connector"></div></div>
+                <div>
+                    <div class="tl-content">
+                        <div class="tl-type">Stage Découverte</div>
+                        <h3>Stagiaire [Intitulé du poste]</h3>
+                        <div class="tl-org">[Nom de l'entreprise], [Ville]</div>
+                        <ul class="tl-bullets">
+                            <li>Observation des processus internes et de l'organisation d'un service [Nom du service]</li>
+                            <li>Découverte de l'environnement professionnel et sensibilisation aux enjeux de [Secteur d'activité]</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projets" class="section">
+        <div class="section-label reveal">Projets</div>
+        <h2 class="reveal">Ce que j'ai construit</h2>
+        <div class="projects-grid">
+            <div class="project-card reveal">
+                <div class="project-icon"> </div>
+                <h3>Extraction d'informations scientifiques avec LLM</h3>
+                <div class="project-row">
+                    <p><strong>Problème :</strong> Extraire des données structurées depuis des PDF scientifiques non normalisés.</p>
+                    <p><strong>Solution :</strong> Pipeline multimodal (PDF → JSON) avec LLM et prompt engineering avancé (one-shot, normalisation).</p>
+                    <p><strong>Impact :</strong> Base de données directement exploitable, fiabilité améliorée.</p>
+                </div>
+                <div class="tech-tags">
+                    <span class="tag">Python</span><span class="tag">Pandas</span><span class="tag">NLP</span><span class="tag">LLM / GenAI</span><span class="tag">Prompt Engineering</span>
+                </div>
+                <a href="https://github.com/ADD142/Projet-Scientific-Paper-LLM-Extraction" class="project-link">Voir le projet →</a>
+            </div>
+            <div class="project-card reveal">
+                <div class="project-icon">🏠</div>
+                <h3>Prédiction du prix des maisons</h3>
+                <div class="project-row">
+                    <p><strong>Contexte :</strong> Dataset immobilier avec 80+ variables, feature engineering complet.</p>
+                    <p><strong>Approche :</strong> Comparaison — Linear Regression, LASSO, Random Forest, XGBoost.</p>
+                    <p><strong>Résultat :</strong> XGBoost — meilleur modèle avec ~14% d'erreur (MAPE).</p>
+                </div>
+                <div class="tech-tags">
+                    <span class="tag">R</span><span class="tag">XGBoost</span><span class="tag">Random Forest</span><span class="tag">LASSO</span><span class="tag">ggplot2</span>
+                </div>
+                <a href="#" class="project-link">Voir le projet →</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills" class="section">
+        <div class="section-label reveal">Compétences</div>
+        <h2 class="reveal">Mon stack technique</h2>
+        <div class="skills-grid">
+            <div class="skill-group reveal">
+                <div class="skill-group-title">Data & Machine Learning</div>
+                <div class="skill-items">
+                    <div class="skill-item">Machine Learning (régression, arbres de décision)</div>
+                    <div class="skill-item">Deep Learning — PyTorch, TensorFlow</div>
+                    <div class="skill-item">NLP & LLM</div>
+                    <div class="skill-item">Prompt Engineering</div>
+                    <div class="skill-item">Extraction & structuration de texte</div>
+                </div>
+            </div>
+            <div class="skill-group reveal">
+                <div class="skill-group-title">Langages</div>
+                <div class="skill-items">
+                    <div class="skill-item">Python — Pandas, NumPy, Scikit-learn</div>
+                    <div class="skill-item">R — ggplot2, modélisation statistique</div>
+                    <div class="skill-item">SQL / NoSQL</div>
+                </div>
+            </div>
+            <div class="skill-group reveal">
+                <div class="skill-group-title">Data Viz & BI</div>
+                <div class="skill-items">
+                    <div class="skill-item">Power BI</div>
+                    <div class="skill-item">ggplot2</div>
+                    <div class="skill-item">Jupyter Notebook</div>
+                </div>
+            </div>
+            <div class="skill-group reveal">
+                <div class="skill-group-title">Outils & Langues</div>
+                <div class="skill-items">
+                    <div class="skill-item">Git & GitHub</div>
+                    <div class="skill-item">🇬🇧 TOEIC B2 — 835/990</div>
+                    <div class="skill-item">Français — langue maternelle</div>
+                    <div class="skill-item">Esprit analytique & Autonomie</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="section" style="background:var(--bg2);border-top:1px solid var(--border);">
+        <div class="contact-inner">
+            <div class="section-label reveal">Contact</div>
+            <h2 class="reveal">Travaillons ensemble</h2>
+            <div class="contact-links reveal">
+                <a href="mailto:aida.diop@junia.com" class="contact-link">
+                    <div class="contact-link-left"><div class="contact-icon">📧</div><span>aida.diop@junia.com</span></div>
+                    <span class="contact-arrow">→</span>
+                </a>
+                <a href="tel:0749878758" class="contact-link">
+                    <div class="contact-link-left"><div class="contact-icon">📱</div><span>07 49 87 87 58</span></div>
+                    <span class="contact-arrow">→</span>
+                </a>
+                <a href="https://www.linkedin.com/in/aida-diop-628a3b236/" target="_blank" class="contact-link">
+                    <div class="contact-link-left"><div class="contact-icon">🔗</div><span>LinkedIn — Aida Diop</span></div>
+                    <span class="contact-arrow">→</span>
+                </a>
+                <a href="#" class="contact-link">
+                    <div class="contact-link-left"><div class="contact-icon">💻</div><span>GitHub — Aida Diop</span></div>
+                    <span class="contact-arrow">→</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <span class="fr">aida.diop</span>
+        <span>© 2026 — Data <span class="fr">&</span> IA · JUNIA ISEN</span>
+    </footer>
+
+    <script src="https://unpkg.com/typed.js@2.0.16/dist/typed.umd.js"></script>
+    <script>
+        new Typed('.multiple-text', {
+            strings: [
+                'l\'automatisation de données', 
+                'l\'analyse prédictive', 
+                'le déploiement de modèles IA', 
+                'le Fine-tuning de LLM'
+            ],
+            typeSpeed: 60, 
+            backSpeed: 30, 
+            loop: true
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((e, i) => {
+                if (e.isIntersecting) {
+                    setTimeout(() => e.target.classList.add('visible'), i * 80);
+                }
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
